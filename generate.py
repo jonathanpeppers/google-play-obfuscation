@@ -89,7 +89,7 @@ def build(size, class_count):
             archive.writestr("proguard.txt", keep_rule(package))
             archive.writestr("R.txt", "")
 
-    print(f"{aar}: {class_count} classes, {class_count * FIELDS_PER_CLASS} fields")
+    print(f"{aar}: {class_count} classes with fields, {class_count * FIELDS_PER_CLASS} fields")
 
 
 def keep_rule(package):
