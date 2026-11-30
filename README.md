@@ -18,16 +18,18 @@ describes obfuscation for classes, methods, and fields. R8 counts only the
 classes, methods, and fields that remain after shrinking. Each item lowers a
 score only if a keep rule prevents that action on the item.
 
-Each library has one public class, `Padding`, with two static methods. The
-other classes each have 100 `static int` fields. `Padding.set(int)` copies
+Each library has one public class, `Padding`, with two public static methods.
+The other classes each have 100 `static int` fields. `Padding.set(int)` copies
 each field into the next field and then writes the first field.
 `Padding.get()` reads the last field. Because each field is written and read,
 R8 cannot remove it or replace it with a constant. Each field class also has a
 static initializer, which stops R8 from merging the classes. Thus the classes
 can use the same short field names after renaming, which makes the DEX code
-smaller. Only `Padding.set(int)` and `Padding.get()` are kept. The keep rules
-allow R8 to rename, optimize, and remove all other classes, methods, and
-fields, so they increase all three scores.
+smaller. The static initializers call `Padding.initialize(int)`, which updates
+a field that `Padding.get()` reads, so R8 does not remove them. Only
+`Padding.set(int)` and `Padding.get()` are kept. The keep rules allow R8 to
+rename, optimize, and remove all other classes, methods, and fields, so they
+increase all three scores.
 
 ## Generate
 
