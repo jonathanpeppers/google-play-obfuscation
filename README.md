@@ -3,8 +3,9 @@
 Generate Android libraries with private methods that R8 can rename. These
 libraries are intended to experiment with the obfuscation percentage reported
 by Google Play. They contain no useful application code and do not improve
-the security of your application. Their effect on the reported percentage
-has not been verified.
+the security of your application. See [Results](#results) for the scores
+that R8 reports. Their effect on the scores in Google Play has not been
+verified.
 
 Google reports separate optimization, obfuscation, and shrinking scores. Its
 [Android vitals thresholds](https://developer.android.com/google/play/vitals#dex_code_optimization)
@@ -53,6 +54,7 @@ the file automatically. Add this to the project file to disable C# bindings:
 ```
 
 If default Android items are disabled, use `Include` instead of `Update`.
+.NET MAUI projects disable default Android items, so they need `Include`.
 
 Each library includes one consumer ProGuard rule:
 
@@ -68,3 +70,34 @@ and Google Play's report to see the effect. Google's
 [DEX code optimization guide](https://developer.android.com/google/play/vitals/code-optimization)
 also recommends running `android analyze yourapp.aab` to obtain the scores
 reported by Android vitals. The retained code increases app size.
+
+## Results
+
+These scores come from `BUNDLE-METADATA/com.android.tools/r8.json` in the
+`.aab` of Release builds of the `dotnet new android` and `dotnet new maui`
+templates. The builds used .NET 11 (Android workload 37.2.31), R8 9.5.26, and
+`AndroidLinkTool=r8`. Each score is 100 minus the matching `no...Percentage`
+value in the file. Changes compare with the build that has no padding. Google
+Play has not been used to verify these scores.
+
+`dotnet new maui` (5.0 MB of DEX code):
+
+| Padding | Obfuscation | Optimization | Shrinking | DEX size (bytes) |
+|---|---:|---:|---:|---:|
+| none | 28.07% | 62.49% | 65.21% | 5,166,348 |
+| small | 29.32% (+1.25) | 61.38% (−1.11) | 64.05% (−1.16) | +35,560 |
+| medium | 33.87% (+5.80) | 57.31% (−5.18) | 59.81% (−5.40) | +177,984 |
+| large | 46.65% (+18.58) | 45.89% (−16.60) | 47.89% (−17.32) | +710,692 |
+
+`dotnet new android` (373 KB of DEX code):
+
+| Padding | Obfuscation | Optimization | Shrinking | DEX size (bytes) |
+|---|---:|---:|---:|---:|
+| none | 13.96% | 16.59% | 19.09% | 382,236 |
+| small | 32.04% (+18.08) | 13.01% (−3.58) | 14.98% (−4.11) | +35,100 |
+| medium | 62.57% (+48.61) | 6.99% (−9.60) | 8.05% (−11.04) | +172,428 |
+| large | 85.07% (+71.11) | 2.56% (−14.03) | 2.94% (−16.15) | +687,264 |
+
+The obfuscation score increases, and the optimization and shrinking scores
+decrease by about the same amount. The change is smaller in apps with more DEX
+code.
