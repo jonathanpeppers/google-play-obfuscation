@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Android libraries with private members that R8 can rename."""
+"""Generate Android libraries with private methods that R8 can rename."""
 
 import argparse
 import os
@@ -10,15 +10,12 @@ import zipfile
 
 PACKAGE = "net.dot.obfuscationpadding"
 METHODS_PER_CLASS = 100
-FIELDS_PER_CLASS = 20
 SIZES = {"small": 10, "medium": 50, "large": 200}
 OUTPUT = Path(__file__).resolve().parent / "build"
 
 
 def class_source(package, name):
     lines = [f"package {package};", "", f"public final class {name} {{"]
-    for index in range(FIELDS_PER_CLASS):
-        lines.append(f"\tprivate static int paddingField{index:04};")
     for index in range(METHODS_PER_CLASS):
         lines.append(f"\tprivate static void paddingMethod{index:04} () {{ }}")
     lines.append("}")
@@ -69,8 +66,7 @@ def build(size, class_count):
             archive.writestr("proguard.txt", f"-keep,allowobfuscation class {package}.** {{ *; }}\n")
             archive.writestr("R.txt", "")
 
-    print(f"{aar}: {class_count} classes, {class_count * METHODS_PER_CLASS} methods, "
-          f"{class_count * FIELDS_PER_CLASS} fields")
+    print(f"{aar}: {class_count} classes, {class_count * METHODS_PER_CLASS} methods")
 
 
 def main():
