@@ -6,6 +6,17 @@ by Google Play. They contain no useful application code and do not improve
 the security of your application. Their effect on the reported percentage
 has not been verified.
 
+Google reports separate optimization, obfuscation, and shrinking scores. Its
+[Android vitals thresholds](https://developer.android.com/google/play/vitals#dex_code_optimization)
+are 25% for each score for apps with more than 10 MB of uncompressed DEX code
+and games with more than 50 MB. Google notes that low scores may affect store
+visibility starting in February 2027.
+
+The [R8 Configuration Analyzer documentation](https://developer.android.com/topic/performance/app-optimization/r8-configuration-analyzer#understand-report)
+describes obfuscation for classes, methods, and fields; it does not require
+private fields. Keeping extra code may reduce the optimization and shrinking
+scores.
+
 ## Generate
 
 Install Python 3 and a JDK that supports `javac --release 8` (JDK 9 or later).
@@ -53,5 +64,7 @@ The rule keeps the classes and members from being removed while allowing
 renaming. Other rules in the app can still prevent renaming. With
 `AndroidR8ObfuscationMode=private-members`, class names remain unchanged but
 the private members can be renamed. Check the R8 mapping file for your build
-and Google Play's report to see the effect. The retained code increases app
-size.
+and Google Play's report to see the effect. Google's
+[DEX code optimization guide](https://developer.android.com/google/play/vitals/code-optimization)
+also recommends running `android analyze yourapp.aab` to obtain the scores
+reported by Android vitals. The retained code increases app size.
