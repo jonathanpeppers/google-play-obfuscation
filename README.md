@@ -19,11 +19,15 @@ classes, methods, and fields that remain after shrinking. Each item lowers a
 score only if a keep rule prevents that action on the item.
 
 Each library has one public class, `Padding`, with two static methods. The
-methods write to and read from 100 `static int` fields in each of the other
-classes. Because the fields are written and read, R8 cannot remove them or
-replace them with constants. Only `Padding.set(int)` and `Padding.get()` are
-kept. The keep rules allow R8 to rename, optimize, and remove all other
-classes, methods, and fields, so they increase all three scores.
+other classes each have 100 `static int` fields. `Padding.set(int)` copies
+each field into the next field and then writes the first field.
+`Padding.get()` reads the last field. Because each field is written and read,
+R8 cannot remove it or replace it with a constant. Each field class also has a
+static initializer, which stops R8 from merging the classes. Thus the classes
+can use the same short field names after renaming, which makes the DEX code
+smaller. Only `Padding.set(int)` and `Padding.get()` are kept. The keep rules
+allow R8 to rename, optimize, and remove all other classes, methods, and
+fields, so they increase all three scores.
 
 ## Generate
 
@@ -98,18 +102,18 @@ Google Play has not been used to verify these scores.
 
 | Padding | Obfuscation | Optimization | Shrinking | DEX size (bytes) |
 |---|---:|---:|---:|---:|
-| none | 28.07% | 62.49% | 65.21% | 5,166,328 |
-| small | 29.32% (+1.25) | 63.13% (+0.64) | 65.82% (+0.61) | +21,408 |
-| medium | 33.99% (+5.92) | 65.53% (+3.04) | 68.11% (+2.90) | +109,716 |
-| large | 47.04% (+18.97) | 72.25% (+9.76) | 74.51% (+9.30) | +439,528 |
+| none | 28.07% | 62.49% | 65.21% | 5,166,348 |
+| small | 29.34% (+1.27) | 63.14% (+0.65) | 65.83% (+0.62) | +20,536 |
+| medium | 34.00% (+5.93) | 65.54% (+3.05) | 68.12% (+2.91) | +100,356 |
+| large | 47.05% (+18.98) | 72.26% (+9.77) | 74.51% (+9.30) | +400,852 |
 
 `dotnet new android` (373 KB of DEX code):
 
 | Padding | Obfuscation | Optimization | Shrinking | DEX size (bytes) |
 |---|---:|---:|---:|---:|
-| none | 13.96% | 16.59% | 19.09% | 382,228 |
-| small | 32.14% (+18.18) | 34.21% (+17.62) | 36.39% (+17.30) | +22,908 |
-| medium | 63.25% (+49.29) | 64.35% (+47.76) | 65.97% (+46.88) | +110,160 |
-| large | 86.00% (+72.04) | 86.40% (+69.81) | 87.61% (+68.52) | +436,568 |
+| none | 13.96% | 16.59% | 19.09% | 382,232 |
+| small | 32.32% (+18.36) | 34.38% (+17.79) | 36.55% (+17.46) | +21,276 |
+| medium | 63.31% (+49.35) | 64.42% (+47.83) | 66.03% (+46.94) | +100,604 |
+| large | 86.01% (+72.05) | 86.41% (+69.82) | 87.61% (+68.52) | +397,096 |
 
 All three scores increase. The change is smaller in apps with more DEX code.

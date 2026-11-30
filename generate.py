@@ -15,17 +15,26 @@ SIZES = {"small": 10, "medium": 50, "large": 200}
 OUTPUT = Path(__file__).resolve().parent / "build"
 
 
-def class_source(package, name):
+def field_name(index):
+    return f"paddingField{index:04}"
+
+
+def class_source(package, names, index):
     # R8 removes fields that are never read and replaces fields that are never
-    # written with constants, so set() writes and get() reads every field.
-    fields = [f"paddingField{index:04}" for index in range(FIELDS_PER_CLASS)]
-    lines = [f"package {package};", "", f"final class {name} {{"]
+    # written with constants. copy() writes each field from the field before
+    # it, so each field is written once and read once. It copies in reverse
+    # order so that no field is read after it is written in the same method.
+    # The static initializer stops R8 from merging the classes, so the classes
+    # can use the same short field names after renaming. get() reads
+    # `initialized`, so that R8 does not remove the static initializers.
+    fields = [field_name(i) for i in range(FIELDS_PER_CLASS)]
+    lines = [f"package {package};", "", f"final class {names[index]} {{"]
     lines += [f"\tstatic int {field};" for field in fields]
-    lines.append("\tstatic void set (int value) {")
-    lines += [f"\t\t{field} = value;" for field in fields]
-    lines.append("\t}")
-    lines.append("\tstatic int get () {")
-    lines.append("\t\treturn " + "\n\t\t\t^ ".join(fields) + ";")
+    lines.append(f"\tstatic {{ {ENTRY}.initialize ({index}); }}")
+    lines.append("\tstatic void copy () {")
+    lines += [f"\t\t{fields[i]} = {fields[i - 1]};" for i in reversed(range(1, FIELDS_PER_CLASS))]
+    if index > 0:
+        lines.append(f"\t\t{fields[0]} = {names[index - 1]}.{fields[-1]};")
     lines.append("\t}")
     lines.append("}")
     return "\n".join(lines) + "\n"
@@ -33,11 +42,16 @@ def class_source(package, name):
 
 def entry_source(package, names):
     lines = [f"package {package};", "", f"public final class {ENTRY} {{"]
+    lines.append("\tstatic int initialized;")
+    lines.append("\tstatic void initialize (int index) {")
+    lines.append("\t\tinitialized += index;")
+    lines.append("\t}")
     lines.append("\tpublic static void set (int value) {")
-    lines += [f"\t\t{name}.set (value);" for name in names]
+    lines += [f"\t\t{name}.copy ();" for name in reversed(names)]
+    lines.append(f"\t\t{names[0]}.{field_name(0)} = value;")
     lines.append("\t}")
     lines.append("\tpublic static int get () {")
-    lines.append("\t\treturn " + "\n\t\t\t^ ".join(f"{name}.get ()" for name in names) + ";")
+    lines.append(f"\t\treturn {names[-1]}.{field_name(FIELDS_PER_CLASS - 1)} ^ initialized;")
     lines.append("\t}")
     lines.append("}")
     return "\n".join(lines) + "\n"
@@ -55,7 +69,7 @@ def build(size, class_count):
         (work / "classes").mkdir()
 
         names = [f"{ENTRY}{index:04}" for index in range(class_count)]
-        files = {name: class_source(package, name) for name in names}
+        files = {name: class_source(package, names, index) for index, name in enumerate(names)}
         files[ENTRY] = entry_source(package, names)
         sources = []
         for name, text in files.items():
