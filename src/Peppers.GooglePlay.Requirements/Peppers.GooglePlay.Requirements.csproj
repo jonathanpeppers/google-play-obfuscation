@@ -108,7 +108,8 @@
         Overwrite="true"
     />
     <Exec Command="&quot;$(_RequirementsJavac)&quot; --release 8 -d classes @sources.txt" WorkingDirectory="$(_RequirementsWork)" />
-    <ZipDirectory SourceDirectory="$(_RequirementsWork)classes" DestinationFile="$(_RequirementsWork)aar/classes.jar" />
+    <!-- Store the .class files without compression. Then the .aar compresses them together, and the classes are almost the same, so the .aar is much smaller. -->
+    <ZipDirectory SourceDirectory="$(_RequirementsWork)classes" DestinationFile="$(_RequirementsWork)aar/classes.jar" CompressionLevel="NoCompression" />
 
     <WriteLinesToFile
         File="$(_RequirementsWork)aar/AndroidManifest.xml"
