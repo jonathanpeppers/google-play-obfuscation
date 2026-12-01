@@ -31,6 +31,44 @@ jobs:
             dotnet pack src/Peppers.GooglePlay.Requirements -p:RequirementsSize=$size -bl:artifacts/logs/$size.binlog
           done
 
+      - name: Install Android workload
+        run: dotnet workload install android
+
+      # Build a `dotnet new android` app with all three packages. The empty
+      # Directory.Build.* files stop the settings of this repo from applying.
+      - name: Build app
+        shell: bash
+        run: |
+          version=$(dotnet msbuild src/Peppers.GooglePlay.Requirements -getProperty:Version)
+          mkdir -p bin/app && cd bin/app
+          echo '<Project />' > Directory.Build.props
+          echo '<Project />' > Directory.Build.targets
+          dotnet new android -n App
+          echo '<Project><PropertyGroup><RestorePackagesPath>$(MSBuildThisFileDirectory)packages</RestorePackagesPath><RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)../../../artifacts</RestoreAdditionalProjectSources><RestoreNoCache>true</RestoreNoCache></PropertyGroup></Project>' > App/Directory.Build.targets
+          cd App
+          for size in Small Medium Large; do
+            dotnet add package Peppers.GooglePlay.Requirements.$size --version $version --no-restore
+          done
+          dotnet build -t:InstallAndroidDependencies -f net11.0-android -p:AcceptAndroidSDKLicenses=true -bl:../../../artifacts/logs/InstallAndroidDependencies.binlog
+          dotnet build -c Release -r android-arm64 -p:AndroidLinkTool=r8 '-p:AndroidPackageFormats=aab;apk' -bl:../../../artifacts/logs/App.binlog
+
+      # Fails if the .apk, or any file in it, changes by more than 1% in either
+      # direction. To update the baseline, copy the .apkdesc file from the
+      # `sizes` artifact into sizes/.
+      - name: Check app size
+        run: |
+          dotnet tool install --global apkdiff
+          mkdir -p artifacts/sizes
+          apkdiff -s --save-description-2=artifacts/sizes/com.companyname.App-Signed.apkdesc --descrease-is-regression --test-apk-percentage-regression=1 --test-content-percentage-regression=1 sizes/com.companyname.App-Signed.apkdesc bin/app/App/bin/Release/net11.0-android/android-arm64/com.companyname.App-Signed.apk
+
+      # Fails if the R8 percentages in the .aab change. To update the
+      # baseline, copy r8.json from the `sizes` artifact into sizes/.
+      - name: Check R8 scores
+        shell: bash
+        run: |
+          unzip -p bin/app/App/bin/Release/net11.0-android/android-arm64/com.companyname.App-Signed.aab BUNDLE-METADATA/com.android.tools/r8.json | jq . > artifacts/sizes/r8.json
+          diff <(jq .stats sizes/r8.json) <(jq .stats artifacts/sizes/r8.json)
+
       - uses: actions/upload-artifact@v7
         with:
           name: nupkg
@@ -49,3 +87,9 @@ jobs:
           name: logs
           path: artifacts/logs/*.binlog
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sizes
+          path: artifacts/sizes/

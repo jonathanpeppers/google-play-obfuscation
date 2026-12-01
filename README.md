@@ -146,6 +146,19 @@ The GitHub Actions workflow packs all three sizes and saves the `.nupkg` and
 `.aar` files as build artifacts. To make a GitHub release, attach these files
 to it.
 
+The workflow also builds a Release `dotnet new android` app that references all
+three packages, with `AndroidLinkTool=r8`. It does two checks:
+
+- [apkdiff](https://www.nuget.org/packages/apkdiff) compares the `.apk` with
+  `sizes/com.companyname.App-Signed.apkdesc`. The check fails if the `.apk`, or
+  any file in it, gets larger or smaller by more than 1%.
+- The check compares the `stats` in `BUNDLE-METADATA/com.android.tools/r8.json`
+  from the `.aab` with `sizes/r8.json`. The check fails if any percentage
+  changes.
+
+If a change is expected, copy the new files from the `sizes` artifact into
+`sizes/`.
+
 ## Results
 
 These scores come from `BUNDLE-METADATA/com.android.tools/r8.json` in the
