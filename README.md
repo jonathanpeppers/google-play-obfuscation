@@ -50,7 +50,7 @@ Add one package to the application project:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="Peppers.GooglePlay.Requirements.Medium" Version="1.0.1" />
+  <PackageReference Include="Peppers.GooglePlay.Requirements.Medium" Version="1.0.*" />
 </ItemGroup>
 ```
 
