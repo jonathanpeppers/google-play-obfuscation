@@ -8,7 +8,7 @@
       "Size": 900380
     },
     "lib/arm64-v8a/libassembly-store.so": {
-      "Size": 2607824
+      "Size": 2607848
     },
     "lib/arm64-v8a/libclrjit.so": {
       "Size": 2819384
@@ -95,5 +95,5 @@
       "Size": 2944
     }
   },
-  "PackageSize": 6982111
+  "PackageSize": 6986207
 }
