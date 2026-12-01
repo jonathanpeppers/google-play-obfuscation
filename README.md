@@ -100,7 +100,7 @@ If default Android items are disabled, use `Include` instead of `Update`.
 Each library includes one consumer ProGuard rule:
 
 ```proguard
--keep class net.dot.googleplayrequirements.medium.Padding {
+-keep class net.dot.gpr.m.Padding {
     public static void set(int);
     public static int get();
 }
