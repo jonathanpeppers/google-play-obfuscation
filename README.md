@@ -145,7 +145,7 @@ If a change is expected, copy the new files from the `sizes` artifact into
 
 These scores come from `BUNDLE-METADATA/com.android.tools/r8.json` in the
 `.aab` of Release builds of the `dotnet new android` and `dotnet new maui`
-templates. The builds used .NET 11 (Android workload 37.2.31), R8 9.5.26, and
+templates, with one NuGet package from this repository. The builds used .NET 11 (Android workload 37.2.31), R8 9.5.26, and
 `AndroidLinkTool=r8`. Each score is 100 minus the matching `no...Percentage`
 value in the file. The DEX size is the total uncompressed size of the `.dex`
 files in the `.aab`. Changes compare with the build that has no padding.
@@ -155,18 +155,18 @@ Google Play has not been used to verify these scores.
 
 | Padding | Obfuscation | Optimization | Shrinking | DEX size (bytes) |
 |---|---:|---:|---:|---:|
-| none | 28.07% | 62.49% | 65.21% | 5,166,348 |
-| small | 29.34% (+1.27) | 63.14% (+0.65) | 65.83% (+0.62) | +20,536 |
-| medium | 34.00% (+5.93) | 65.54% (+3.05) | 68.12% (+2.91) | +100,356 |
-| large | 47.05% (+18.98) | 72.26% (+9.77) | 74.51% (+9.30) | +400,852 |
+| none | 28.07% | 62.49% | 65.21% | 5,166,360 |
+| small | 29.34% (+1.27) | 63.14% (+0.65) | 65.83% (+0.62) | +20,580 |
+| medium | 34.00% (+5.93) | 65.54% (+3.05) | 68.12% (+2.91) | +100,572 |
+| large | 47.05% (+18.98) | 72.26% (+9.77) | 74.51% (+9.30) | +401,664 |
 
 `dotnet new android` (373 KB of DEX code):
 
 | Padding | Obfuscation | Optimization | Shrinking | DEX size (bytes) |
 |---|---:|---:|---:|---:|
-| none | 13.96% | 16.59% | 19.09% | 382,232 |
-| small | 32.32% (+18.36) | 34.38% (+17.79) | 36.55% (+17.46) | +21,276 |
-| medium | 63.31% (+49.35) | 64.42% (+47.83) | 66.03% (+46.94) | +100,604 |
-| large | 86.01% (+72.05) | 86.41% (+69.82) | 87.61% (+68.52) | +397,096 |
+| none | 13.96% | 16.59% | 19.09% | 382,252 |
+| small | 32.32% (+18.36) | 34.38% (+17.79) | 36.55% (+17.46) | +21,324 |
+| medium | 63.31% (+49.35) | 64.42% (+47.83) | 66.03% (+46.94) | +100,816 |
+| large | 86.01% (+72.05) | 86.41% (+69.82) | 87.61% (+68.52) | +397,908 |
 
 All three scores increase. The change is smaller in apps with more DEX code.
