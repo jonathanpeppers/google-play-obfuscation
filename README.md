@@ -131,9 +131,9 @@ can also set the `JavaSdkDirectory` MSBuild property.
 Pack the project once for each size:
 
 ```shell
-dotnet pack src/Peppers.GooglePlay.Requirements -c Release -p:RequirementsSize=Small
-dotnet pack src/Peppers.GooglePlay.Requirements -c Release -p:RequirementsSize=Medium
-dotnet pack src/Peppers.GooglePlay.Requirements -c Release -p:RequirementsSize=Large
+dotnet pack src/Peppers.GooglePlay.Requirements -p:RequirementsSize=Small
+dotnet pack src/Peppers.GooglePlay.Requirements -p:RequirementsSize=Medium
+dotnet pack src/Peppers.GooglePlay.Requirements -p:RequirementsSize=Large
 ```
 
 `RequirementsSize` is `Medium` if you do not set it. The project uses the
