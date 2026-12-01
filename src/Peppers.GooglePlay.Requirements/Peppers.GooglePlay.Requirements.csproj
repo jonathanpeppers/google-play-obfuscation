@@ -25,7 +25,7 @@
     <_RequirementsSizeLower>$(RequirementsSize.ToLowerInvariant())</_RequirementsSizeLower>
     <_RequirementsPackage>net.dot.googleplayrequirements.$(_RequirementsSizeLower)</_RequirementsPackage>
     <_RequirementsPackageDirectory>$(_RequirementsPackage.Replace('.', '/'))</_RequirementsPackageDirectory>
-    <_RequirementsAar>$(PackageOutputPath)google-play-requirements-$(_RequirementsSizeLower).aar</_RequirementsAar>
+    <_RequirementsAar>$([MSBuild]::EnsureTrailingSlash('$(PackageOutputPath)'))google-play-requirements-$(_RequirementsSizeLower).aar</_RequirementsAar>
   </PropertyGroup>
 
   <ItemGroup>

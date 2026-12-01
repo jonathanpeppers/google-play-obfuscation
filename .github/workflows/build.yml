@@ -37,6 +37,7 @@ jobs:
       # The empty Directory.Build.* files stop the settings of this repo from applying.
       # NuGet packages go outside the project folder, so default item globs do not find their .jar files.
       - name: Build app
+        id: build-app
         shell: bash
         run: |
           version=$(dotnet msbuild src/Peppers.GooglePlay.Requirements -getProperty:Version)
@@ -59,8 +60,10 @@ jobs:
           apkdiff -s --save-description-2=artifacts/sizes/com.companyname.App-Signed.apkdesc --descrease-is-regression --test-apk-percentage-regression=1 --test-content-percentage-regression=1 sizes/com.companyname.App-Signed.apkdesc bin/app/App/bin/Release/net11.0-android/android-arm64/com.companyname.App-Signed.apk
 
       - name: Check R8 scores
+        if: ${{ !cancelled() && steps.build-app.outcome == 'success' }}
         shell: bash
         run: |
+          mkdir -p artifacts/sizes
           unzip -p bin/app/App/bin/Release/net11.0-android/android-arm64/com.companyname.App-Signed.aab BUNDLE-METADATA/com.android.tools/r8.json | jq . > artifacts/sizes/r8.json
           diff <(jq .stats sizes/r8.json) <(jq .stats artifacts/sizes/r8.json)
 
