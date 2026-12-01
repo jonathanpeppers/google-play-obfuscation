@@ -1,0 +1,6 @@
+<Project>
+  <!-- Items are evaluated after all properties, so TargetPlatformIdentifier has its final value here. -->
+  <ItemGroup Condition="'$(TargetPlatformIdentifier)' == 'android'">
+    <AndroidLibrary Include="$(MSBuildThisFileDirectory)google-play-requirements-*.aar" Bind="false" />
+  </ItemGroup>
+</Project>

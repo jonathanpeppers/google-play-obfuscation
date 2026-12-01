@@ -15,20 +15,79 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-dotnet@v6
         with:
-          python-version: '3.x'
+          dotnet-version: '11.0.x'
 
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Generate libraries
-        run: python generate.py
+      - name: Pack
+        shell: bash
+        run: |
+          for size in Small Medium Large; do
+            dotnet pack src/Peppers.GooglePlay.Requirements -p:RequirementsSize=$size -bl:artifacts/logs/$size.binlog
+          done
 
-      - uses: actions/upload-artifact@v6
+      - name: Install Android workload
+        run: dotnet workload install android
+
+      # The empty Directory.Build.* files stop the settings of this repo from applying.
+      # NuGet packages go outside the project folder, so default item globs do not find their .jar files.
+      - name: Build app
+        id: build-app
+        shell: bash
+        run: |
+          version=$(dotnet msbuild src/Peppers.GooglePlay.Requirements -getProperty:Version)
+          mkdir -p bin/app && cd bin/app
+          echo '<Project />' > Directory.Build.props
+          echo '<Project />' > Directory.Build.targets
+          dotnet new android -n App
+          echo '<Project><PropertyGroup><RestorePackagesPath>$(MSBuildThisFileDirectory)../packages</RestorePackagesPath><RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)../../../artifacts</RestoreAdditionalProjectSources><RestoreNoCache>true</RestoreNoCache></PropertyGroup></Project>' > App/Directory.Build.targets
+          cd App
+          for size in Small Medium Large; do
+            dotnet add package Peppers.GooglePlay.Requirements.$size --version $version --no-restore
+          done
+          dotnet build -t:InstallAndroidDependencies -f net11.0-android -p:AcceptAndroidSDKLicenses=true -bl:../../../artifacts/logs/InstallAndroidDependencies.binlog
+          dotnet build -c Release -r android-arm64 -p:AndroidLinkTool=r8 -p:AndroidPackageFormats=aab%3Bapk -bl:../../../artifacts/logs/App.binlog
+
+      - name: Check app size
+        run: |
+          dotnet tool install --global apkdiff
+          mkdir -p artifacts/sizes
+          apkdiff -s --save-description-2=artifacts/sizes/com.companyname.App-Signed.apkdesc --descrease-is-regression --test-apk-percentage-regression=1 --test-content-percentage-regression=1 sizes/com.companyname.App-Signed.apkdesc bin/app/App/bin/Release/net11.0-android/android-arm64/com.companyname.App-Signed.apk
+
+      - name: Check R8 scores
+        if: ${{ !cancelled() && steps.build-app.outcome == 'success' }}
+        shell: bash
+        run: |
+          mkdir -p artifacts/sizes
+          unzip -p bin/app/App/bin/Release/net11.0-android/android-arm64/com.companyname.App-Signed.aab BUNDLE-METADATA/com.android.tools/r8.json | jq . > artifacts/sizes/r8.json
+          diff <(jq .stats sizes/r8.json) <(jq .stats artifacts/sizes/r8.json)
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nupkg
+          path: artifacts/*.nupkg
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
         with:
           name: aar
-          path: build/*.aar
+          path: artifacts/*.aar
           if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: logs
+          path: artifacts/logs/*.binlog
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: sizes
+          path: artifacts/sizes/

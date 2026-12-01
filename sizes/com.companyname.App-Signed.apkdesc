@@ -1,0 +1,99 @@
+{
+  "Comment": null,
+  "Entries": {
+    "AndroidManifest.xml": {
+      "Size": 3208
+    },
+    "classes.dex": {
+      "Size": 900380
+    },
+    "lib/arm64-v8a/libassembly-store.so": {
+      "Size": 2607848
+    },
+    "lib/arm64-v8a/libclrjit.so": {
+      "Size": 2819384
+    },
+    "lib/arm64-v8a/libcoreclr.so": {
+      "Size": 4845264
+    },
+    "lib/arm64-v8a/libmonodroid.so": {
+      "Size": 194952
+    },
+    "lib/arm64-v8a/libSystem.Globalization.Native.so": {
+      "Size": 72432
+    },
+    "lib/arm64-v8a/libSystem.IO.Compression.Native.so": {
+      "Size": 1259296
+    },
+    "lib/arm64-v8a/libSystem.Native.so": {
+      "Size": 101096
+    },
+    "lib/arm64-v8a/libSystem.Security.Cryptography.Native.Android.so": {
+      "Size": 171584
+    },
+    "lib/arm64-v8a/libxamarin-app.so": {
+      "Size": 19656
+    },
+    "res/layout/activity_main.xml": {
+      "Size": 632
+    },
+    "res/mipmap-anydpi-v26/appicon_round.xml": {
+      "Size": 448
+    },
+    "res/mipmap-anydpi-v26/appicon.xml": {
+      "Size": 448
+    },
+    "res/mipmap-hdpi-v4/appicon_background.png": {
+      "Size": 97
+    },
+    "res/mipmap-hdpi-v4/appicon_foreground.png": {
+      "Size": 1276
+    },
+    "res/mipmap-hdpi-v4/appicon.png": {
+      "Size": 2178
+    },
+    "res/mipmap-mdpi-v4/appicon_background.png": {
+      "Size": 92
+    },
+    "res/mipmap-mdpi-v4/appicon_foreground.png": {
+      "Size": 1273
+    },
+    "res/mipmap-mdpi-v4/appicon.png": {
+      "Size": 1490
+    },
+    "res/mipmap-xhdpi-v4/appicon_background.png": {
+      "Size": 100
+    },
+    "res/mipmap-xhdpi-v4/appicon_foreground.png": {
+      "Size": 1805
+    },
+    "res/mipmap-xhdpi-v4/appicon.png": {
+      "Size": 3098
+    },
+    "res/mipmap-xxhdpi-v4/appicon_background.png": {
+      "Size": 108
+    },
+    "res/mipmap-xxhdpi-v4/appicon_foreground.png": {
+      "Size": 1926
+    },
+    "res/mipmap-xxhdpi-v4/appicon.png": {
+      "Size": 4674
+    },
+    "res/mipmap-xxxhdpi-v4/appicon_background.png": {
+      "Size": 117
+    },
+    "res/mipmap-xxxhdpi-v4/appicon_foreground.png": {
+      "Size": 2801
+    },
+    "res/mipmap-xxxhdpi-v4/appicon.png": {
+      "Size": 6832
+    },
+    "res/xml/splits0.xml": {
+      "Size": 120
+    },
+    "resources.arsc": {
+      "Size": 2944
+    }
+  },
+  "PackageSize": 6986207
+}
