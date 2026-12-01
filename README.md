@@ -1,6 +1,6 @@
-# Google Play obfuscation
+# Google Play requirements
 
-Generate Android libraries with fields that no keep rule keeps. These
+Android libraries and NuGet packages with fields that no keep rule keeps. These
 libraries are intended to experiment with the obfuscation, optimization, and
 shrinking percentages reported by Google Play. They contain no useful
 application code and do not improve the security of your application. See
@@ -31,50 +31,82 @@ a field that `Padding.get()` reads, so R8 does not remove them. Only
 rename, optimize, and remove all other classes, methods, and fields, so they
 increase all three scores.
 
-## Generate
+## Use
 
-Install Python 3 and a JDK that supports `javac --release 8` (JDK 9 or later).
-Set `JAVA_HOME` to the JDK directory, or put `javac` on `PATH`.
+Use only one size in an app. Larger sizes increase the scores more, but they
+also add more DEX code. See [Results](#results).
 
-```shell
-python generate.py
-```
-
-The command writes these files to `build/`:
-
-| Library | Classes with fields | Fields |
-|---|---:|---:|
-| `obfuscation-padding-small.aar` | 10 | 1,000 |
-| `obfuscation-padding-medium.aar` | 50 | 5,000 |
-| `obfuscation-padding-large.aar` | 200 | 20,000 |
+| Size | NuGet package | Android library | Classes with fields | Fields |
+|---|---|---|---:|---:|
+| Small | `Peppers.GooglePlay.Requirements.Small` | `google-play-requirements-small.aar` | 10 | 1,000 |
+| Medium | `Peppers.GooglePlay.Requirements.Medium` | `google-play-requirements-medium.aar` | 50 | 5,000 |
+| Large | `Peppers.GooglePlay.Requirements.Large` | `google-play-requirements-large.aar` | 200 | 20,000 |
 
 Each library also contains the `Padding` class.
 
-To generate only one size, pass `small`, `medium`, or `large`, for example:
+### NuGet (.NET for Android and .NET MAUI)
 
-```shell
-python generate.py medium
-```
-
-## Use
-
-Choose one `.aar` and include it in an Android app that uses R8. For example,
-copy it into a .NET for Android application project. The Android SDK includes
-the file automatically. Add this to the project file to disable C# bindings:
+Add one package to the application project:
 
 ```xml
 <ItemGroup>
-  <AndroidLibrary Update="obfuscation-padding-medium.aar" Bind="false" />
+  <PackageReference Include="Peppers.GooglePlay.Requirements.Medium" Version="1.0.0" />
+</ItemGroup>
+```
+
+The package contains the `.aar` file and a `.props` file. For Android target
+frameworks, the `.props` file adds the `.aar` file as an `AndroidLibrary` item
+with `Bind="false"`, so no C# bindings are made. Other target frameworks, such
+as iOS in a .NET MAUI project, do not use the `.aar` file.
+
+The `.nupkg` files are attached to each
+[GitHub release](https://github.com/jonathanpeppers/google-play-requirements/releases).
+To use a downloaded `.nupkg` file, add its folder as a package source in a
+`NuGet.config` file.
+
+### Gradle (native Android projects)
+
+Download one `.aar` file from the latest GitHub release into the `libs` folder
+of the application module:
+
+```shell
+curl -L -o app/libs/google-play-requirements-medium.aar \
+  https://github.com/jonathanpeppers/google-play-requirements/releases/latest/download/google-play-requirements-medium.aar
+```
+
+Then add it as a dependency in `app/build.gradle.kts`:
+
+```kotlin
+dependencies {
+    implementation(files("libs/google-play-requirements-medium.aar"))
+}
+```
+
+Set `isMinifyEnabled = true` for the release build type, so that R8 runs. To
+use a specific version, replace `latest/download` with `download/<tag>`, for
+example `download/v1.0.0`.
+
+### .aar file in a .NET project
+
+You can also copy one `.aar` file into a .NET for Android application project.
+The Android SDK includes the file automatically. Add this to the project file
+to disable C# bindings:
+
+```xml
+<ItemGroup>
+  <AndroidLibrary Update="google-play-requirements-medium.aar" Bind="false" />
 </ItemGroup>
 ```
 
 If default Android items are disabled, use `Include` instead of `Update`.
 .NET MAUI projects disable default Android items, so they need `Include`.
 
+### Keep rule
+
 Each library includes one consumer ProGuard rule:
 
 ```proguard
--keep class net.dot.obfuscationpadding.medium.Padding {
+-keep class net.dot.googleplayrequirements.medium.Padding {
     public static void set(int);
     public static int get();
 }
@@ -89,6 +121,31 @@ file for your build and Google Play's report to see the effect. Google's
 [DEX code optimization guide](https://developer.android.com/google/play/vitals/code-optimization)
 also recommends running `android analyze yourapp.aab` to obtain the scores
 reported by Android vitals. The retained code increases app size.
+
+## Build
+
+Install the .NET 11 SDK and a JDK that supports `javac --release 8` (JDK 9 or
+later). Set `JAVA_HOME` to the JDK directory, or put `javac` on `PATH`. You
+can also set the `JavaSdkDirectory` MSBuild property.
+
+Pack the project once for each size:
+
+```shell
+dotnet pack src/Peppers.GooglePlay.Requirements -c Release -p:RequirementsSize=Small
+dotnet pack src/Peppers.GooglePlay.Requirements -c Release -p:RequirementsSize=Medium
+dotnet pack src/Peppers.GooglePlay.Requirements -c Release -p:RequirementsSize=Large
+```
+
+`RequirementsSize` is `Medium` if you do not set it. The project uses the
+[Microsoft.Build.NoTargets](https://github.com/microsoft/MSBuildSdks/tree/main/src/NoTargets)
+SDK. Its MSBuild targets write the Java source files, compile them with
+`javac`, and make the `.aar` file. The `.aar` and `.nupkg` files are written to
+`artifacts/`.
+
+The GitHub Actions workflow packs all three sizes and saves the `.nupkg` and
+`.aar` files as build artifacts. When you push a tag that starts with `v`, for
+example `v1.0.0`, the workflow uses the tag as the package version and attaches
+the files to a GitHub release.
 
 ## Results
 

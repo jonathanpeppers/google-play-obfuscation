@@ -1,0 +1,133 @@
+<Project Sdk="Microsoft.Build.NoTargets">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <PackageId>Peppers.GooglePlay.Requirements.$(RequirementsSize)</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Jonathan Peppers</Authors>
+    <Description>An Android library ($(RequirementsSize)) with fields that R8 can rename, optimize, and shrink. It is intended to experiment with the scores that Google Play reports for DEX code optimization.</Description>
+    <PackageTags>android;google-play;r8;proguard</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/jonathanpeppers/google-play-requirements</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/jonathanpeppers/google-play-requirements</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <!-- Remove the `<group targetFramework="..." />` entry from the .nuspec. -->
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- This package has no .NET assemblies. -->
+    <NoWarn>$(NoWarn);NU5128</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <RequirementsClassCount Condition="'$(RequirementsSize)' == 'Small'">10</RequirementsClassCount>
+    <RequirementsClassCount Condition="'$(RequirementsSize)' == 'Medium'">50</RequirementsClassCount>
+    <RequirementsClassCount Condition="'$(RequirementsSize)' == 'Large'">200</RequirementsClassCount>
+    <RequirementsFieldsPerClass>100</RequirementsFieldsPerClass>
+    <JavaSdkDirectory Condition="'$(JavaSdkDirectory)' == ''">$(JAVA_HOME)</JavaSdkDirectory>
+    <_RequirementsJavac Condition="'$(JavaSdkDirectory)' != ''">$([MSBuild]::NormalizePath('$(JavaSdkDirectory)', 'bin', 'javac'))</_RequirementsJavac>
+    <_RequirementsJavac Condition="'$(JavaSdkDirectory)' == ''">javac</_RequirementsJavac>
+    <_RequirementsSizeLower>$(RequirementsSize.ToLowerInvariant())</_RequirementsSizeLower>
+    <_RequirementsPackage>net.dot.googleplayrequirements.$(_RequirementsSizeLower)</_RequirementsPackage>
+    <_RequirementsPackageDirectory>$(_RequirementsPackage.Replace('.', '/'))</_RequirementsPackageDirectory>
+    <_RequirementsAar>$(PackageOutputPath)google-play-requirements-$(_RequirementsSizeLower).aar</_RequirementsAar>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(_RequirementsAar)" Pack="true" PackagePath="build" Visible="false" />
+    <None Update="Peppers.GooglePlay.Requirements.props" Pack="true" PackagePath="build/$(PackageId).props" />
+    <None Include="../../README.md" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
+
+  <!--
+    Writes the Java source, compiles it, and creates the .aar file.
+
+    R8 removes fields that are never read and replaces fields that are never
+    written with constants. copy() writes each field from the field before
+    it, so each field is written once and read once. It copies in reverse
+    order so that no field is read after it is written in the same method.
+    The static initializer stops R8 from merging the classes, so the classes
+    can use the same short field names after renaming. get() reads
+    `initialized`, so that R8 does not remove the static initializers.
+
+    In the Lines of WriteLinesToFile, %3B is a semicolon and %09 is a tab.
+  -->
+  <Target Name="_GenerateRequirementsAar" BeforeTargets="Build" Inputs="$(MSBuildAllProjects)" Outputs="$(_RequirementsAar)">
+    <Error Condition="'$(RequirementsClassCount)' == ''" Text="RequirementsSize must be Small, Medium, or Large. The value is '$(RequirementsSize)'." />
+
+    <PropertyGroup>
+      <_RequirementsWork>$(IntermediateOutputPath)java/</_RequirementsWork>
+      <_RequirementsSource>$(_RequirementsWork)src/$(_RequirementsPackageDirectory)/</_RequirementsSource>
+      <_RequirementsLastIndex>$([MSBuild]::Subtract($(RequirementsClassCount), 1))</_RequirementsLastIndex>
+      <_RequirementsLastClass>Padding$(_RequirementsLastIndex.PadLeft(4, '0'))</_RequirementsLastClass>
+      <_RequirementsLastField>paddingField$([MSBuild]::Subtract($(RequirementsFieldsPerClass), 1).ToString().PadLeft(4, '0'))</_RequirementsLastField>
+    </PropertyGroup>
+
+    <!-- Make the numbers 000 to 999 in order. MSBuild batches over the metadata, so each line makes the cross product of two lists. -->
+    <ItemGroup>
+      <_RequirementsDigit Include="0;1;2;3;4;5;6;7;8;9" />
+      <_RequirementsTensDigit Include="@(_RequirementsDigit)" />
+      <_RequirementsHundredsDigit Include="@(_RequirementsDigit)" />
+      <_RequirementsTwoDigits Include="@(_RequirementsDigit)" Tens="%(_RequirementsTensDigit.Identity)" />
+      <_RequirementsThreeDigits Include="@(_RequirementsTwoDigits)" Hundreds="%(_RequirementsHundredsDigit.Identity)" />
+      <_RequirementsNumber Include="%(_RequirementsThreeDigits.Hundreds)%(_RequirementsThreeDigits.Tens)%(_RequirementsThreeDigits.Identity)" />
+
+      <_RequirementsField
+          Include="@(_RequirementsNumber)"
+          Condition="%(_RequirementsNumber.Identity) &lt; $(RequirementsFieldsPerClass)"
+          Name="paddingField0%(_RequirementsNumber.Identity)"
+          Previous="paddingField$([MSBuild]::Subtract(%(_RequirementsNumber.Identity), 1).ToString().PadLeft(4, '0'))"
+      />
+      <_RequirementsFieldLine Include="@(_RequirementsField->'%09static int %(Name)%3B')" />
+      <_RequirementsCopy Include="@(_RequirementsField)" Condition="'%(_RequirementsField.Identity)' != '000'" />
+      <_RequirementsCopyLine Include="@(_RequirementsCopy->Reverse()->'%09%09%(Name) = %(Previous)%3B')" />
+
+      <!-- The first class has no class before it, so it does not copy a field from that class. -->
+      <_RequirementsClass Include="000" Index="0" Name="Padding0000" />
+      <_RequirementsClass
+          Include="@(_RequirementsNumber)"
+          Condition="%(_RequirementsNumber.Identity) &gt; 0 and %(_RequirementsNumber.Identity) &lt; $(RequirementsClassCount)"
+          Index="$([MSBuild]::Add(%(_RequirementsNumber.Identity), 0))"
+          Name="Padding0%(_RequirementsNumber.Identity)"
+          CopyFromPrevious="%09%09paddingField0000 = Padding$([MSBuild]::Subtract(%(_RequirementsNumber.Identity), 1).ToString().PadLeft(4, '0')).$(_RequirementsLastField)%3B"
+      />
+    </ItemGroup>
+
+    <RemoveDir Directories="$(_RequirementsWork)" />
+    <MakeDir Directories="$(_RequirementsSource);$(_RequirementsWork)classes;$(_RequirementsWork)aar;$(PackageOutputPath)" />
+
+    <WriteLinesToFile
+        File="$(_RequirementsSource)%(_RequirementsClass.Name).java"
+        Lines="package $(_RequirementsPackage)%3B;final class %(_RequirementsClass.Name) {;@(_RequirementsFieldLine);%09static { Padding.initialize (%(_RequirementsClass.Index))%3B };%09static void copy () {;@(_RequirementsCopyLine);%(_RequirementsClass.CopyFromPrevious);%09};}"
+        Overwrite="true"
+    />
+    <WriteLinesToFile
+        File="$(_RequirementsSource)Padding.java"
+        Lines="package $(_RequirementsPackage)%3B;public final class Padding {;%09static int initialized%3B;%09static void initialize (int index) {;%09%09initialized += index%3B;%09};%09public static void set (int value) {;@(_RequirementsClass->Reverse()->'%09%09%(Name).copy ()%3B');%09%09Padding0000.paddingField0000 = value%3B;%09};%09public static int get () {;%09%09return $(_RequirementsLastClass).$(_RequirementsLastField) ^ initialized%3B;%09};}"
+        Overwrite="true"
+    />
+    <!-- The list of files is too long for a Windows command line, so javac reads it from a file. -->
+    <WriteLinesToFile
+        File="$(_RequirementsWork)sources.txt"
+        Lines="@(_RequirementsClass->'src/$(_RequirementsPackageDirectory)/%(Name).java');src/$(_RequirementsPackageDirectory)/Padding.java"
+        Overwrite="true"
+    />
+    <Exec Command="&quot;$(_RequirementsJavac)&quot; --release 8 -d classes @sources.txt" WorkingDirectory="$(_RequirementsWork)" />
+    <ZipDirectory SourceDirectory="$(_RequirementsWork)classes" DestinationFile="$(_RequirementsWork)aar/classes.jar" />
+
+    <WriteLinesToFile
+        File="$(_RequirementsWork)aar/AndroidManifest.xml"
+        Lines="&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;;&lt;manifest xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot; package=&quot;$(_RequirementsPackage)&quot;&gt;;%20%20%20%20&lt;uses-sdk android:minSdkVersion=&quot;21&quot; /&gt;;&lt;/manifest&gt;"
+        Overwrite="true"
+    />
+    <!-- The consumer ProGuard rule keeps only Padding.set(int) and Padding.get(). -->
+    <WriteLinesToFile
+        File="$(_RequirementsWork)aar/proguard.txt"
+        Lines="-keep class $(_RequirementsPackage).Padding {;%20%20%20%20public static void set(int)%3B;%20%20%20%20public static int get()%3B;}"
+        Overwrite="true"
+    />
+    <Touch Files="$(_RequirementsWork)aar/R.txt" AlwaysCreate="true" />
+    <ZipDirectory SourceDirectory="$(_RequirementsWork)aar" DestinationFile="$(_RequirementsAar)" Overwrite="true" />
+
+    <Message Importance="high" Text="$(_RequirementsAar): $(RequirementsClassCount) classes with fields, $([MSBuild]::Multiply($(RequirementsClassCount), $(RequirementsFieldsPerClass))) fields" />
+  </Target>
+</Project>

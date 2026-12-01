@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <!-- Small, Medium, or Large. Pack the project once for each size. -->
+    <RequirementsSize Condition="'$(RequirementsSize)' == ''">Medium</RequirementsSize>
+    <!-- Each size has its own obj and bin folders, so the restore and build outputs of one size do not affect another size. -->
+    <BaseIntermediateOutputPath>obj\$(RequirementsSize)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>bin\$(RequirementsSize)\</BaseOutputPath>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)..\..\artifacts\</PackageOutputPath>
+  </PropertyGroup>
+</Project>
