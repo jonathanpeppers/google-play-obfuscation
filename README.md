@@ -100,7 +100,7 @@ If default Android items are disabled, use `Include` instead of `Update`.
 Each library includes one consumer ProGuard rule:
 
 ```proguard
--keep class net.dot.googleplayrequirements.medium.Padding {
+-keep class net.dot.gpr.m.Padding {
     public static void set(int);
     public static int get();
 }
@@ -155,18 +155,18 @@ Google Play has not been used to verify these scores.
 
 | Padding | Obfuscation | Optimization | Shrinking | DEX size (bytes) |
 |---|---:|---:|---:|---:|
-| none | 28.07% | 62.49% | 65.21% | 5,166,360 |
-| small | 29.34% (+1.27) | 63.14% (+0.65) | 65.83% (+0.62) | +20,580 |
-| medium | 34.00% (+5.93) | 65.54% (+3.05) | 68.12% (+2.91) | +100,572 |
-| large | 47.05% (+18.98) | 72.26% (+9.77) | 74.51% (+9.30) | +401,664 |
+| none | 28.07% | 62.49% | 65.21% | 5,166,328 |
+| small | 29.34% (+1.27) | 63.14% (+0.65) | 65.83% (+0.62) | +20,324 |
+| medium | 34.00% (+5.93) | 65.54% (+3.05) | 68.12% (+2.91) | +99,340 |
+| large | 47.05% (+18.98) | 72.26% (+9.77) | 74.51% (+9.30) | +397,036 |
 
 `dotnet new android` (373 KB of DEX code):
 
 | Padding | Obfuscation | Optimization | Shrinking | DEX size (bytes) |
 |---|---:|---:|---:|---:|
-| none | 13.96% | 16.59% | 19.09% | 382,252 |
-| small | 32.32% (+18.36) | 34.38% (+17.79) | 36.55% (+17.46) | +21,324 |
-| medium | 63.31% (+49.35) | 64.42% (+47.83) | 66.03% (+46.94) | +100,816 |
-| large | 86.01% (+72.05) | 86.41% (+69.82) | 87.61% (+68.52) | +397,908 |
+| none | 13.96% | 16.59% | 19.09% | 382,228 |
+| small | 32.32% (+18.36) | 34.38% (+17.79) | 36.55% (+17.46) | +21,064 |
+| medium | 63.31% (+49.35) | 64.42% (+47.83) | 66.03% (+46.94) | +99,584 |
+| large | 86.01% (+72.05) | 86.41% (+69.82) | 87.61% (+68.52) | +393,280 |
 
 All three scores increase. The change is smaller in apps with more DEX code.

@@ -23,7 +23,8 @@
     <_RequirementsJavac Condition="'$(JAVA_HOME)' != ''">$([MSBuild]::NormalizePath('$(JAVA_HOME)', 'bin', 'javac'))</_RequirementsJavac>
     <_RequirementsJavac Condition="'$(JAVA_HOME)' == ''">javac</_RequirementsJavac>
     <_RequirementsSizeLower>$(RequirementsSize.ToLowerInvariant())</_RequirementsSizeLower>
-    <_RequirementsPackage>net.dot.googleplayrequirements.$(_RequirementsSizeLower)</_RequirementsPackage>
+    <!-- R8 does not rename the classes, so each class name keeps the package name. A short package makes the DEX code smaller. -->
+    <_RequirementsPackage>net.dot.gpr.$(_RequirementsSizeLower.Substring(0, 1))</_RequirementsPackage>
     <_RequirementsPackageDirectory>$(_RequirementsPackage.Replace('.', '/'))</_RequirementsPackageDirectory>
     <_RequirementsAar>$([MSBuild]::EnsureTrailingSlash('$(PackageOutputPath)'))google-play-requirements-$(_RequirementsSizeLower).aar</_RequirementsAar>
   </PropertyGroup>

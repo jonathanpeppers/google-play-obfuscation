@@ -5,10 +5,10 @@
       "Size": 3208
     },
     "classes.dex": {
-      "Size": 900380
+      "Size": 894280
     },
     "lib/arm64-v8a/libassembly-store.so": {
-      "Size": 2607848
+      "Size": 2607784
     },
     "lib/arm64-v8a/libclrjit.so": {
       "Size": 2819384
