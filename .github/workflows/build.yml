@@ -28,7 +28,7 @@ jobs:
         shell: bash
         run: |
           for size in Small Medium Large; do
-            dotnet pack src/Peppers.GooglePlay.Requirements -c Release -p:RequirementsSize=$size
+            dotnet pack src/Peppers.GooglePlay.Requirements -c Release -p:RequirementsSize=$size -bl:artifacts/logs/$size.binlog
           done
 
       - uses: actions/upload-artifact@v7
@@ -43,3 +43,9 @@ jobs:
           path: artifacts/*.aar
           if-no-files-found: error
 
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: logs
+          path: artifacts/logs/*.binlog
+          if-no-files-found: error
