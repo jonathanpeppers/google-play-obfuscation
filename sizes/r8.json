@@ -38,8 +38,8 @@
   },
   "dexFiles": [
     {
-      "checksum": "0161c84e99d685cb50aa2e6a36ab117b54dc136f8e873d96b3455379699b860b",
-      "sizeInBytes": 900380,
+      "checksum": "fac7aaa2d86f5a2d0d9b3ea49e849715338319501bda466126f04343b3a3820c",
+      "sizeInBytes": 894280,
       "startup": false
     }
   ],
