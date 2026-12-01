@@ -20,9 +20,8 @@
     <RequirementsClassCount Condition="'$(RequirementsSize)' == 'Medium'">50</RequirementsClassCount>
     <RequirementsClassCount Condition="'$(RequirementsSize)' == 'Large'">200</RequirementsClassCount>
     <RequirementsFieldsPerClass>100</RequirementsFieldsPerClass>
-    <JavaSdkDirectory Condition="'$(JavaSdkDirectory)' == ''">$(JAVA_HOME)</JavaSdkDirectory>
-    <_RequirementsJavac Condition="'$(JavaSdkDirectory)' != ''">$([MSBuild]::NormalizePath('$(JavaSdkDirectory)', 'bin', 'javac'))</_RequirementsJavac>
-    <_RequirementsJavac Condition="'$(JavaSdkDirectory)' == ''">javac</_RequirementsJavac>
+    <_RequirementsJavac Condition="'$(JAVA_HOME)' != ''">$([MSBuild]::NormalizePath('$(JAVA_HOME)', 'bin', 'javac'))</_RequirementsJavac>
+    <_RequirementsJavac Condition="'$(JAVA_HOME)' == ''">javac</_RequirementsJavac>
     <_RequirementsSizeLower>$(RequirementsSize.ToLowerInvariant())</_RequirementsSizeLower>
     <_RequirementsPackage>net.dot.googleplayrequirements.$(_RequirementsSizeLower)</_RequirementsPackage>
     <_RequirementsPackageDirectory>$(_RequirementsPackage.Replace('.', '/'))</_RequirementsPackageDirectory>

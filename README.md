@@ -56,13 +56,7 @@ Add one package to the application project:
 
 The package contains the `.aar` file and a `.props` file. For Android target
 frameworks, the `.props` file adds the `.aar` file as an `AndroidLibrary` item
-with `Bind="false"`, so no C# bindings are made. Other target frameworks, such
-as iOS in a .NET MAUI project, do not use the `.aar` file.
-
-The `.nupkg` files are attached to each
-[GitHub release](https://github.com/jonathanpeppers/google-play-requirements/releases).
-To use a downloaded `.nupkg` file, add its folder as a package source in a
-`NuGet.config` file.
+with `Bind="false"`.
 
 ### Gradle (native Android projects)
 
@@ -124,11 +118,8 @@ reported by Android vitals. The retained code increases app size.
 
 ## Build
 
-Install the .NET 11 SDK and a JDK that supports `javac --release 8` (JDK 9 or
-later). Set `JAVA_HOME` to the JDK directory, or put `javac` on `PATH`. You
-can also set the `JavaSdkDirectory` MSBuild property.
-
-Pack the project once for each size:
+Install the .NET 11 SDK and JDK 9 or later. Set `JAVA_HOME` to the JDK
+directory, or put `javac` on `PATH`. Pack the project once for each size:
 
 ```shell
 dotnet pack src/Peppers.GooglePlay.Requirements -p:RequirementsSize=Small
@@ -136,25 +127,16 @@ dotnet pack src/Peppers.GooglePlay.Requirements -p:RequirementsSize=Medium
 dotnet pack src/Peppers.GooglePlay.Requirements -p:RequirementsSize=Large
 ```
 
-`RequirementsSize` is `Medium` if you do not set it. The project uses the
-[Microsoft.Build.NoTargets](https://github.com/microsoft/MSBuildSdks/tree/main/src/NoTargets)
-SDK. Its MSBuild targets write the Java source files, compile them with
-`javac`, and make the `.aar` file. The `.aar` and `.nupkg` files are written to
-`artifacts/`.
+The MSBuild targets in the project write the Java source files, compile them
+with `javac`, and make the `.aar` file. The `.aar` and `.nupkg` files are
+written to `artifacts/`.
 
-The GitHub Actions workflow packs all three sizes and saves the `.nupkg` and
-`.aar` files as build artifacts. To make a GitHub release, attach these files
-to it.
+CI also builds a Release `dotnet new android` app with all three packages and
+compares it with the files in `sizes/`:
 
-The workflow also builds a Release `dotnet new android` app that references all
-three packages, with `AndroidLinkTool=r8`. It does two checks:
-
-- [apkdiff](https://www.nuget.org/packages/apkdiff) compares the `.apk` with
-  `sizes/com.companyname.App-Signed.apkdesc`. The check fails if the `.apk`, or
-  any file in it, gets larger or smaller by more than 1%.
-- The check compares the `stats` in `BUNDLE-METADATA/com.android.tools/r8.json`
-  from the `.aab` with `sizes/r8.json`. The check fails if any percentage
-  changes.
+- `com.companyname.App-Signed.apkdesc`: [apkdiff](https://www.nuget.org/packages/apkdiff)
+  fails if the `.apk`, or any file in it, changes by more than 1%.
+- `r8.json`: the check fails if any percentage in `stats` changes.
 
 If a change is expected, copy the new files from the `sizes` artifact into
 `sizes/`.
