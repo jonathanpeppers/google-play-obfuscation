@@ -35,6 +35,7 @@ jobs:
         run: dotnet workload install android
 
       # The empty Directory.Build.* files stop the settings of this repo from applying.
+      # NuGet packages go outside the project folder, so default item globs do not find their .jar files.
       - name: Build app
         shell: bash
         run: |
@@ -43,7 +44,7 @@ jobs:
           echo '<Project />' > Directory.Build.props
           echo '<Project />' > Directory.Build.targets
           dotnet new android -n App
-          echo '<Project><PropertyGroup><RestorePackagesPath>$(MSBuildThisFileDirectory)packages</RestorePackagesPath><RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)../../../artifacts</RestoreAdditionalProjectSources><RestoreNoCache>true</RestoreNoCache></PropertyGroup></Project>' > App/Directory.Build.targets
+          echo '<Project><PropertyGroup><RestorePackagesPath>$(MSBuildThisFileDirectory)../packages</RestorePackagesPath><RestoreAdditionalProjectSources>$(MSBuildThisFileDirectory)../../../artifacts</RestoreAdditionalProjectSources><RestoreNoCache>true</RestoreNoCache></PropertyGroup></Project>' > App/Directory.Build.targets
           cd App
           for size in Small Medium Large; do
             dotnet add package Peppers.GooglePlay.Requirements.$size --version $version --no-restore
