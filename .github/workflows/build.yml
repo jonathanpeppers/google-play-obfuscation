@@ -49,7 +49,7 @@ jobs:
             dotnet add package Peppers.GooglePlay.Requirements.$size --version $version --no-restore
           done
           dotnet build -t:InstallAndroidDependencies -f net11.0-android -p:AcceptAndroidSDKLicenses=true -bl:../../../artifacts/logs/InstallAndroidDependencies.binlog
-          dotnet build -c Release -r android-arm64 -p:AndroidLinkTool=r8 '-p:AndroidPackageFormats=aab;apk' -bl:../../../artifacts/logs/App.binlog
+          dotnet build -c Release -r android-arm64 -p:AndroidLinkTool=r8 -p:AndroidPackageFormats=aab%3Bapk -bl:../../../artifacts/logs/App.binlog
 
       - name: Check app size
         run: |
