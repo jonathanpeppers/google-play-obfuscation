@@ -1,6 +1,6 @@
 # Google Play requirements
 
-Android libraries and NuGet packages with fields that no keep rule keeps. These
+Android libraries and NuGet packages with fields that no "keep rule" keeps. These
 libraries are intended to experiment with the obfuscation, optimization, and
 shrinking percentages reported by Google Play. They contain no useful
 application code and do not improve the security of your application. See
