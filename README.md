@@ -84,7 +84,7 @@ dependencies {
 
 Set `isMinifyEnabled = true` for the release build type, so that R8 runs. To
 use a specific version, replace `latest/download` with `download/<tag>`, for
-example `download/v1.0.0`.
+example `download/1.0.0`.
 
 ### .aar file in a .NET project
 
@@ -143,9 +143,8 @@ SDK. Its MSBuild targets write the Java source files, compile them with
 `artifacts/`.
 
 The GitHub Actions workflow packs all three sizes and saves the `.nupkg` and
-`.aar` files as build artifacts. When you push a tag that starts with `v`, for
-example `v1.0.0`, the workflow uses the tag as the package version and attaches
-the files to a GitHub release.
+`.aar` files as build artifacts. To make a GitHub release, attach these files
+to it.
 
 ## Results
 
